@@ -15,6 +15,7 @@ y la app calcula automáticamente el **saldo restante**. Al final podés **impri
 - 💾 **Guardado automático en el navegador** (localStorage): los datos NO se pierden al refrescar o cerrar la pestaña. También hay un botón **Guardar** para confirmar manualmente.
 - 🔼 **Ordenar por fecha**: hacé clic en el encabezado "Fecha" de la tabla para ordenar ascendente/descendente.
 - 💾 **Exportar / Importar respaldo `.json`**: bajá una copia de todo el cierre (ordenada por fecha) y recuperala en cualquier dispositivo o navegador.
+- 📊 **Descargar en Excel**: genera una planilla `.xls` con el encabezado del evento, las facturas (ordenadas por fecha) y los totales, lista para abrir en Excel o Google Sheets.
 - 🔒 Todo corre en el navegador (los datos se guardan localmente en tu dispositivo, no en un servidor).
 
 ## Cómo usarla

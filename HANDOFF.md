@@ -39,6 +39,10 @@ Idioma: **español**. Moneda: **colones (₡)**, formato `es-CR`.
 - [x] Botón **Limpiar todo** (borra facturas + datos guardados en el navegador, con confirmación).
 - [x] **Ordenar por fecha** (clic en el encabezado "Fecha", alterna asc/desc).
 - [x] **Exportar / Importar respaldo `.json`** (copia portable entre dispositivos; exportar ordena por fecha).
+- [x] **Descargar en Excel** (botón 📊): genera un `.xls` en formato SpreadsheetML (XML nativo de Excel,
+      SIN librerías externas ni CDN → funciona offline). Incluye encabezado del evento, tabla de facturas
+      (ordenada por fecha) y totales (monto entregado, total gastado, saldo). Columna Monto con formato ₡.
+      Lógica: `construirExcelXML()` + `btnExcel`. Archivo: `<evento>-<aaaa-mm-dd>.xls`.
 - [x] Diseño responsivo (celular y computadora).
 
 ---

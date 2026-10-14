@@ -34,6 +34,7 @@ const inputFecha = document.getElementById("fecha");
 const btnImprimir = document.getElementById("btnImprimir");
 const btnLimpiar = document.getElementById("btnLimpiar");
 const btnGuardar = document.getElementById("btnGuardar");
+const btnExcel = document.getElementById("btnExcel");
 const btnExportar = document.getElementById("btnExportar");
 const btnImportar = document.getElementById("btnImportar");
 const inputImportar = document.getElementById("inputImportar");
@@ -344,6 +345,139 @@ function mostrarGuardado(texto, esError = false) {
 
 // Botón Guardar (guardado manual con confirmación).
 btnGuardar.addEventListener("click", () => guardar(true));
+
+// ===== Exportar a Excel =====
+// Genera un archivo en formato SpreadsheetML (XML de Excel). Excel lo abre de forma
+// nativa, no requiere librerías externas ni conexión a internet.
+
+function xmlEscape(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+// Celda de texto
+function celdaTexto(valor) {
+  return `<Cell><Data ss:Type="String">${xmlEscape(valor)}</Data></Cell>`;
+}
+// Celda numérica (con estilo opcional)
+function celdaNumero(valor, styleId) {
+  const s = styleId ? ` ss:StyleID="${styleId}"` : "";
+  return `<Cell${s}><Data ss:Type="Number">${isFinite(valor) ? valor : 0}</Data></Cell>`;
+}
+// Celda de texto con estilo
+function celdaTextoEstilo(valor, styleId) {
+  return `<Cell ss:StyleID="${styleId}"><Data ss:Type="String">${xmlEscape(valor)}</Data></Cell>`;
+}
+
+function construirExcelXML() {
+  const evento = inputEvento.value.trim() || "—";
+  const responsable = inputResponsable.value.trim() || "—";
+  const fechaEvento = inputFecha.value ? fmtFecha(inputFecha.value) : "—";
+  const montoEntregado = parseFloat(inputMontoEntregado.value) || 0;
+  const totalGastado = facturas.reduce((acc, f) => acc + (Number(f.monto) || 0), 0);
+  const saldo = montoEntregado - totalGastado;
+
+  // Filas de facturas
+  const filasFacturas = facturas
+    .map((f) =>
+      `<Row>` +
+      celdaTexto(fmtFecha(f.fecha)) +
+      celdaTexto(f.num || "") +
+      celdaTexto(f.concepto || "") +
+      celdaTexto(f.lugar || "") +
+      celdaTexto(f.observaciones || "") +
+      celdaNumero(Number(f.monto) || 0, "sMoneda") +
+      `</Row>`
+    )
+    .join("");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="sTitulo"><Font ss:Bold="1" ss:Size="14"/></Style>
+  <Style ss:ID="sEtiqueta"><Font ss:Bold="1"/></Style>
+  <Style ss:ID="sHeader">
+   <Font ss:Bold="1" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#0F4C81" ss:Pattern="Solid"/>
+   <Alignment ss:Horizontal="Center"/>
+  </Style>
+  <Style ss:ID="sMoneda"><NumberFormat ss:Format="&quot;₡&quot;#,##0.00"/></Style>
+  <Style ss:ID="sMonedaTotal">
+   <Font ss:Bold="1"/>
+   <NumberFormat ss:Format="&quot;₡&quot;#,##0.00"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="Cierre de Caja">
+  <Table>
+   <Column ss:Width="80"/>
+   <Column ss:Width="70"/>
+   <Column ss:Width="200"/>
+   <Column ss:Width="120"/>
+   <Column ss:Width="200"/>
+   <Column ss:Width="90"/>
+   <Row><Cell ss:StyleID="sTitulo"><Data ss:Type="String">Cierre de Caja — Gastos de Evento</Data></Cell></Row>
+   <Row></Row>
+   <Row>${celdaTextoEstilo("Evento:", "sEtiqueta")}${celdaTexto(evento)}</Row>
+   <Row>${celdaTextoEstilo("Responsable:", "sEtiqueta")}${celdaTexto(responsable)}</Row>
+   <Row>${celdaTextoEstilo("Fecha:", "sEtiqueta")}${celdaTexto(fechaEvento)}</Row>
+   <Row></Row>
+   <Row>
+    ${celdaTextoEstilo("Fecha", "sHeader")}
+    ${celdaTextoEstilo("N.º", "sHeader")}
+    ${celdaTextoEstilo("Concepto", "sHeader")}
+    ${celdaTextoEstilo("Lugar", "sHeader")}
+    ${celdaTextoEstilo("Observaciones", "sHeader")}
+    ${celdaTextoEstilo("Monto", "sHeader")}
+   </Row>
+   ${filasFacturas}
+   <Row></Row>
+   <Row>${celdaTextoEstilo("Monto entregado", "sEtiqueta")}<Cell/><Cell/><Cell/><Cell/>${celdaNumero(montoEntregado, "sMonedaTotal")}</Row>
+   <Row>${celdaTextoEstilo("Total gastado", "sEtiqueta")}<Cell/><Cell/><Cell/><Cell/>${celdaNumero(totalGastado, "sMonedaTotal")}</Row>
+   <Row>${celdaTextoEstilo("Saldo restante", "sEtiqueta")}<Cell/><Cell/><Cell/><Cell/>${celdaNumero(saldo, "sMonedaTotal")}</Row>
+  </Table>
+ </Worksheet>
+</Workbook>`;
+}
+
+function nombreArchivoExcel() {
+  const base = (inputEvento.value.trim() || "cierre-caja")
+    .toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${base}-${hoyISO()}.xls`;
+}
+
+btnExcel.addEventListener("click", () => {
+  // Salir de edición y ordenar por fecha antes de exportar
+  if (editIndex !== null) {
+    salirModoEdicion();
+    form.reset();
+    setFechaFacturaHoy();
+  }
+  ordenFecha = "asc";
+  ordenarFacturasActual();
+  render();
+
+  const xml = construirExcelXML();
+  const blob = new Blob([xml], { type: "application/vnd.ms-excel" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombreArchivoExcel();
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  mostrarGuardado("✔ Excel descargado");
+});
 
 // ===== Respaldo: exportar / importar archivo .json =====
 

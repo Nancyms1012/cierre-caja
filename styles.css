@@ -83,6 +83,7 @@ body {
 .btn-primary { background: var(--azul); color: #fff; }
 .btn-guardar { background: var(--verde); color: #fff; }
 .btn-secondary { background: var(--azul-claro); color: var(--azul); border: 1px solid var(--azul); }
+.btn-excel { background: #1d6f42; color: #fff; }
 .btn-ghost { background: transparent; color: var(--rojo); border: 1px solid var(--rojo); }
 
 /* Encabezado ordenable */
