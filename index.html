@@ -60,7 +60,14 @@
         </div>
         <div class="field field-grow">
           <label for="concepto">Concepto (a qué corresponde)</label>
-          <input type="text" id="concepto" placeholder="Ej: Hidratación, medallas, transporte..." required />
+          <select id="concepto" required>
+            <option value="">Seleccioná un concepto</option>
+            <option value="Alimentación">Alimentación</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Gasolina/Diesel">Gasolina/Diesel</option>
+            <option value="Limpieza">Limpieza</option>
+            <option value="Otros">Otros</option>
+          </select>
         </div>
         <div class="field">
           <label for="lugar">Lugar</label>

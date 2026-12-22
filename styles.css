@@ -48,14 +48,16 @@ body {
 /* Campos */
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label { font-size: 0.82rem; font-weight: 600; color: var(--gris); }
-.field input {
+.field input,
+.field select {
   padding: 10px 12px;
   border: 1px solid var(--borde);
   border-radius: 8px;
   font-size: 1rem;
   width: 100%;
 }
-.field input:focus { outline: 2px solid var(--azul); border-color: var(--azul); }
+.field input:focus,
+.field select:focus { outline: 2px solid var(--azul); border-color: var(--azul); }
 
 .field-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 14px; }
 .field-monto input { max-width: 260px; font-weight: 700; }

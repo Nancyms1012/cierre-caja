@@ -123,6 +123,10 @@ function editarFactura(index) {
   if (!f) return;
   inputFechaFactura.value = f.fecha;
   inputNum.value = f.num;
+  // Facturas viejas con concepto libre: se agrega como opción para no perderlo
+  if (f.concepto && ![...inputConcepto.options].some((o) => o.value === f.concepto)) {
+    inputConcepto.add(new Option(f.concepto, f.concepto));
+  }
   inputConcepto.value = f.concepto;
   inputLugar.value = f.lugar || "";
   inputObservaciones.value = f.observaciones || "";
