@@ -92,6 +92,14 @@
         <h2>Facturas registradas</h2>
         <span id="contador" class="badge">0 facturas</span>
       </div>
+      <div class="filtro-fecha no-print">
+        <label for="filtroDesde">Desde</label>
+        <input type="date" id="filtroDesde" />
+        <label for="filtroHasta">Hasta</label>
+        <input type="date" id="filtroHasta" />
+        <button type="button" id="btnLimpiarFiltro" class="btn btn-ghost hidden">Quitar filtro</button>
+        <span id="filtroInfo" class="filtro-info"></span>
+      </div>
       <div class="table-wrapper">
         <table id="tablaFacturas">
           <thead>

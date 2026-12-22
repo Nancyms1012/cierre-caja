@@ -17,6 +17,10 @@ const inputMonto = document.getElementById("monto");
 const inputMontoEntregado = document.getElementById("montoEntregado");
 
 const facturasBody = document.getElementById("facturasBody");
+const filtroDesde = document.getElementById("filtroDesde");
+const filtroHasta = document.getElementById("filtroHasta");
+const filtroInfo = document.getElementById("filtroInfo");
+const btnLimpiarFiltro = document.getElementById("btnLimpiarFiltro");
 const emptyState = document.getElementById("emptyState");
 const contador = document.getElementById("contador");
 
@@ -233,15 +237,43 @@ btnImprimir.addEventListener("click", () => {
   window.print();
 });
 
+// --- Filtro por fecha (solo afecta la tabla; el resumen del cierre usa todas las facturas) ---
+filtroDesde.addEventListener("change", render);
+filtroHasta.addEventListener("change", render);
+btnLimpiarFiltro.addEventListener("click", () => {
+  filtroDesde.value = "";
+  filtroHasta.value = "";
+  render();
+});
+
 // --- Renderizar tabla + resumen ---
 function render() {
   // Tabla
   facturasBody.innerHTML = "";
-  if (facturas.length === 0) {
+  const desde = filtroDesde.value;
+  const hasta = filtroHasta.value;
+  const hayFiltro = !!(desde || hasta);
+  const visibles = [];
+  facturas.forEach((f, i) => {
+    if (desde && f.fecha < desde) return;
+    if (hasta && f.fecha > hasta) return;
+    visibles.push([f, i]);
+  });
+  btnLimpiarFiltro.classList.toggle("hidden", !hayFiltro);
+  if (hayFiltro) {
+    const sub = visibles.reduce((acc, [f]) => acc + (Number(f.monto) || 0), 0);
+    filtroInfo.textContent = `Mostrando ${visibles.length} de ${facturas.length} · Subtotal filtrado: ${fmt(sub)}`;
+  } else {
+    filtroInfo.textContent = "";
+  }
+  emptyState.querySelector(".empty").textContent = facturas.length && hayFiltro
+    ? "No hay facturas en ese rango de fechas."
+    : "Aún no hay facturas registradas.";
+  if (visibles.length === 0) {
     emptyState.style.display = "";
   } else {
     emptyState.style.display = "none";
-    facturas.forEach((f, i) => {
+    visibles.forEach(([f, i]) => {
       const tr = document.createElement("tr");
       if (i === editIndex) tr.classList.add("editando");
       tr.innerHTML = `

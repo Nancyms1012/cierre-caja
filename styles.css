@@ -222,3 +222,9 @@ td.text-right { font-variant-numeric: tabular-nums; }
   .print-header { display: block; }
   .firma { margin-top: 28px; }
 }
+
+/* Filtro por fecha */
+.filtro-fecha { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+.filtro-fecha label { font-size: 0.82rem; font-weight: 600; color: var(--gris); }
+.filtro-fecha input[type="date"] { padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; font-size: 0.95rem; }
+.filtro-info { font-size: 0.85rem; color: var(--gris); }
