@@ -3,7 +3,7 @@
 > Documento de traspaso de contexto. Resume el estado del proyecto, decisiones tomadas
 > y próximos pasos, para retomar el trabajo sin perder el hilo.
 
-**Última actualización:** 2026-08-29
+**Última actualización:** 2026-12 (lista de Concepto + filtro por fecha)
 **Repositorio:** https://github.com/Nancyms1012/cierre-caja (rama `main`)
 **Dueña / usuaria:** Nancy (GitHub: Nancyms1012)
 
@@ -43,6 +43,14 @@ Idioma: **español**. Moneda: **colones (₡)**, formato `es-CR`.
       SIN librerías externas ni CDN → funciona offline). Incluye encabezado del evento, tabla de facturas
       (ordenada por fecha) y totales (monto entregado, total gastado, saldo). Columna Monto con formato ₡.
       Lógica: `construirExcelXML()` + `btnExcel`. Archivo: `<evento>-<aaaa-mm-dd>.xls`.
+- [x] **Concepto como lista desplegable** (`<select id="concepto">`): Alimentación, Transporte,
+      Gasolina/Diesel, Limpieza, Hospedaje, Otros. Para agregar un concepto, añadir un `<option>` en
+      `index.html`. Al editar una factura vieja con concepto escrito a mano, `editarFactura()` lo agrega
+      como opción para no perderlo. Estilo compartido con `.field select`.
+- [x] **Filtro por rango de fechas** (Desde / Hasta sobre la tabla). Solo afecta la tabla (y la tabla
+      impresa); el Resumen del cierre (entregado, gastado, saldo) y las exportaciones (.json, Excel)
+      usan TODAS las facturas. Muestra "Mostrando X de Y · Subtotal filtrado". No se guarda en
+      localStorage. Lógica en `render()` + `filtroDesde/filtroHasta/btnLimpiarFiltro`.
 - [x] Diseño responsivo (celular y computadora).
 
 ---
@@ -74,6 +82,9 @@ Idioma: **español**. Moneda: **colones (₡)**, formato `es-CR`.
 3. `Agregar campos de lugar y observaciones a las facturas`.
 4. `Permitir editar facturas cargadas`.
 5. `Guardado automatico en el navegador + boton Guardar` — persistencia en localStorage.
+6. `Concepto como lista desplegable` (4c3e08c).
+7. `Filtro por rango de fechas en la tabla de facturas` (0e98137).
+8. `Agregar Hospedaje a la lista de Concepto` (cf576a0).
 
 ---
 
@@ -124,3 +135,10 @@ que sigue presente.
 - No puede instalar software en su máquina del trabajo → **todo se despliega vía dashboard web o `git push`**.
 - Stack habitual: **Cloudflare Pages + Workers KV**, **Resend** para correo, dominio `raceclubhub.com`.
 - Los eventos son de triatlón/ciclismo (ej. XTERRA Costa Rica).
+
+- Cambios pequeños e iterativos; avisar que recargue con **Ctrl+Shift+R** tras publicar.
+- Usa voseo en la UI ("Seleccioná...").
+
+## 9. Notas de entorno (sandbox)
+- Validar JS con `bash -lc 'node --check app.js'`.
+- Push directo a `main` (deploy automático en Cloudflare Pages).
